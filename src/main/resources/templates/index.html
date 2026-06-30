@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sân Pickleball Nhanh - Tìm kiếm & Đặt thuê sân Pickleball toàn quốc (Java Edition)</title>
+  <meta name="description" content="Hệ thống tìm kiếm và đặt sân Pickleball trực tuyến hàng đầu Việt Nam xử lý bởi Java Spring Boot.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏓</text></svg>">
+</head>
+<body>
+
+  <!-- Top Announcement Bar -->
+  <div class="top-bar">
+    <span class="badge">JAVA POWERED</span>
+    <span>Sân Pickleball Nhanh - Đặt sân trực tuyến giữ chỗ ngay trong 30 giây! Hotline hỗ trợ 24/7: 0965916795</span>
+  </div>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-wrapper">
+      <a href="#" class="logo">
+        <img src="assets/logo.png" class="logo-icon-img" alt="Logo Sân Pickleball Nhanh">
+        <div class="logo-text">Sân Pickleball <span>Nhanh</span></div>
+      </a>
+
+      <ul class="nav-menu">
+        <li><a href="#tim-san" class="nav-link active">Tìm kiếm sân</a></li>
+        <li><a href="#giai-dau" class="nav-link">Giải đấu</a></li>
+        <li><a href="#tin-tuc" class="nav-link">Tin tức</a></li>
+        <li><a href="#dich-vu" class="nav-link">Dịch vụ VAR</a></li>
+        <li><a href="#cua-hang" class="nav-link">Cửa hàng</a></li>
+      </ul>
+
+      <div class="auth-btns" id="authNavContainer">
+        <button class="btn btn-outline" onclick="openAuthModal('login')">Đăng nhập</button>
+        <button class="btn btn-primary" onclick="openAuthModal('register')">Đăng ký</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container">
+    
+    <!-- Hero Section -->
+    <section class="hero-section" id="tim-san">
+      <h1 class="hero-title">Tìm kiếm & Đặt sân <span id="currentCityTitle">Pickleball Hà Nội</span></h1>
+      <p class="hero-subtitle">Khám phá và kết nối hàng trăm cụm sân Pickleball chất lượng cao, mặt sân chuẩn quốc tế cùng dịch vụ tiện ích hàng đầu.</p>
+      
+      <!-- City Tabs Selector -->
+      <div class="city-tabs" id="cityTabs">
+        <!-- Rendered dynamically by Java API -->
+      </div>
+    </section>
+
+    <!-- Filter Card Panel -->
+    <section class="filter-card">
+      <div class="filter-grid">
+        <div class="form-group">
+          <label for="searchInput">Từ khóa tìm kiếm</label>
+          <input type="text" id="searchInput" class="input-control" placeholder="Nhập tên sân, tên đường (VD: Bồ Đề, Xuân Quỳnh, Nguyễn Xiển...)">
+        </div>
+
+        <div class="form-group">
+          <label for="districtSelect">Quận / Huyện</label>
+          <select id="districtSelect" class="select-control">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="typeSelect">Loại sân</label>
+          <select id="typeSelect" class="select-control">
+            <option value="all">Tất cả loại sân</option>
+            <option value="indoor">Sân trong nhà (Mái che)</option>
+            <option value="outdoor">Sân ngoài trời</option>
+            <option value="both">Tổ hợp Trong nhà & Ngoài trời</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <button class="btn btn-primary" id="btnSearchFilter" style="width: 100%; height: 46px;">
+            🔍 Tìm kiếm ngay
+          </button>
+        </div>
+      </div>
+
+      <!-- Amenities Tag Filter -->
+      <div class="amenities-tags" id="amenitiesFilter">
+        <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; align-self: center; margin-right: 8px;">Tiện ích:</span>
+        <button class="tag-btn" data-amenity="Wifi miễn phí">📶 Wifi</button>
+        <button class="tag-btn" data-amenity="Bãi đỗ ô tô">🚗 Bãi đỗ ô tô</button>
+        <button class="tag-btn" data-amenity="Căng tin / Đồ uống">🥤 Căng tin</button>
+        <button class="tag-btn" data-amenity="Cho thuê vợt/bóng">🎾 Thuê vợt/bóng</button>
+        <button class="tag-btn" data-amenity="Dịch vụ VAR">🎥 Dịch vụ VAR</button>
+        <button class="tag-btn" data-amenity="Phòng thay đồ VIP">🚿 Phòng tắm / Thay đồ</button>
+      </div>
+    </section>
+
+    <!-- Court Listing Grid Section -->
+    <section>
+      <div class="listing-header">
+        <h2 class="results-count" id="resultsCount">Danh sách cụm sân (<span>0</span> sân tìm thấy)</h2>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <label style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Sắp xếp:</label>
+          <select id="sortSelect" class="select-control" style="width: auto; padding: 6px 12px;">
+            <option value="default">Mặc định</option>
+            <option value="rating">Đánh giá cao nhất ⭐</option>
+            <option value="price-asc">Giá từ thấp đến cao</option>
+            <option value="price-desc">Giá từ cao đến thấp</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="courts-grid" id="courtsGrid">
+        <!-- Court Cards rendered dynamically via Java API -->
+      </div>
+    </section>
+
+    <!-- Tournaments Section -->
+    <section style="margin-top: 60px;" id="giai-dau">
+      <h2 class="section-title">Giải đấu Pickleball Nổi Bật</h2>
+      <div class="courts-grid" id="tournamentsGrid">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+
+    <!-- VAR Services Section -->
+    <section style="margin-top: 60px;" id="dich-vu">
+      <h2 class="section-title">Dịch Vụ Phân Tích VAR & Trận Đấu</h2>
+      <div style="background: var(--bg-card); border: 1px solid var(--border-glow); border-radius: var(--radius-lg); padding: 35px; display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center;">
+        <div>
+          <span style="background: rgba(132,204,22,0.15); color: var(--primary-neon); font-weight: 700; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem;">DỊCH VỤ ĐỘC QUYỀN</span>
+          <h3 style="font-size: 1.8rem; font-weight: 800; margin: 12px 0; color: #fff;">Công Nghệ Camera VAR & Highlight Trận Đấu 4K</h3>
+          <p style="color: var(--text-muted); margin-bottom: 20px; line-height: 1.6;">Hệ thống camera AI góc rộng tự động ghi hình toàn bộ trận đấu của bạn. Xem lại các pha bóng tranh chấp nhạy cảm (Kitchen line check, in/out check) và nhận video highlight chất lượng cao xuất bản ngay sau trận đấu.</p>
+          <button class="btn btn-primary" onclick="alert('Đã đăng ký dịch vụ VAR! Chuyên viên kỹ thuật sẽ liên hệ tư vấn lắp đặt/sử dụng tại sân của bạn.')">🎥 Đăng ký Dịch vụ VAR ngay</button>
+        </div>
+        <div>
+          <img src="https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?auto=format&fit=crop&w=800&q=80" style="width: 100%; height: 260px; object-fit: cover; border-radius: var(--radius-md); border: 1px solid var(--border-glass);" alt="Dịch vụ VAR">
+        </div>
+      </div>
+    </section>
+
+    <!-- Shop Section -->
+    <section style="margin-top: 60px;" id="cua-hang">
+      <h2 class="section-title">Cửa Hàng Dụng Cụ Pickleball Chính Hãng</h2>
+      <div class="courts-grid" id="shopGrid">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- News Section -->
+    <section style="margin-top: 60px;" id="tin-tuc">
+      <h2 class="section-title">Tin Tức Pickleball Mới Nhất</h2>
+      <div class="guides-grid" id="newsGrid">
+        <!-- News rendered dynamically -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Booking & Detail -->
+  <div class="modal-overlay" id="bookingModal">
+    <div class="modal-container">
+      <button class="modal-close-btn" id="btnCloseModal">&times;</button>
+      <div class="modal-body" id="modalContent">
+        <!-- Dynamic Modal Content -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Login / Register) -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-container" style="max-width: 440px;">
+      <button class="modal-close-btn" onclick="closeAuthModal()">&times;</button>
+      <div class="modal-body" style="text-align: center;">
+        <div style="display: flex; gap: 10px; margin-bottom: 20px; background: var(--bg-input); padding: 4px; border-radius: var(--radius-sm);">
+          <button id="tabAuthLogin" class="btn" style="flex: 1; background: var(--primary-neon); color: #0b1329; font-weight: 700;" onclick="switchAuthTab('login')">Đăng nhập</button>
+          <button id="tabAuthRegister" class="btn" style="flex: 1; background: transparent; color: var(--text-muted);" onclick="switchAuthTab('register')">Đăng ký</button>
+        </div>
+
+        <h2 style="margin-bottom: 8px;" id="authModalTitle">Đăng nhập tài khoản</h2>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 20px;" id="authModalSubtitle">Trải nghiệm hệ thống đặt sân hiện đại Sân Pickleball Nhanh (Java Auth)</p>
+
+        <form id="authForm" onsubmit="handleAuthSubmit(event)">
+          <div id="registerNameGroup" style="display: none; margin-bottom: 12px; text-align: left;">
+            <label style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">HỌ VÀ TÊN</label>
+            <input type="text" id="authNameInput" class="input-control" placeholder="Nhập họ tên của bạn">
+          </div>
+          <div style="margin-bottom: 12px; text-align: left;">
+            <label style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">SỐ ĐIỆN THOẠI / EMAIL</label>
+            <input type="text" id="authPhoneInput" class="input-control" placeholder="VD: 0988123456" required>
+          </div>
+          <div style="margin-bottom: 20px; text-align: left;">
+            <label style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">MẬT KHẨU</label>
+            <input type="password" id="authPassInput" class="input-control" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; height: 46px;" id="btnAuthSubmit">Đăng nhập ngay</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Bookings History Modal -->
+  <div class="modal-overlay" id="myBookingsModal">
+    <div class="modal-container" style="max-width: 650px;">
+      <button class="modal-close-btn" onclick="closeMyBookingsModal()">&times;</button>
+      <div class="modal-body">
+        <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 16px;">🎟️ Lịch sử đơn đặt sân của tôi</h2>
+        <div id="myBookingsList">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="logo" style="margin-bottom: 16px;">
+            <img src="assets/logo.png" class="logo-icon-img" alt="Logo Sân Pickleball Nhanh">
+            <div class="logo-text">Sân Pickleball <span>Nhanh</span></div>
+          </div>
+          <p style="margin-bottom: 16px;">Nền tảng kết nối, đặt lịch và quản lý cụm sân Pickleball hàng đầu Việt Nam. Đem lại trải nghiệm thể thao đỉnh cao và thuận tiện nhất.</p>
+          <p>📞 Hotline: <strong>0965916795</strong></p>
+          <p>📧 Email: 23110339@st.vju.ac.vn</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Về chúng tôi</h4>
+          <ul class="footer-links">
+            <li><a href="#tim-san">Giới thiệu thương hiệu</a></li>
+            <li><a href="#tim-san">Hệ thống sân liên kết</a></li>
+            <li><a href="#dich-vu">Dịch vụ quay video VAR</a></li>
+            <li><a href="#cam-nang">Tin tuyển dụng</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Hỗ trợ khách hàng</h4>
+          <ul class="footer-links">
+            <li><a href="#tim-san">Hướng dẫn đặt sân</a></li>
+            <li><a href="#tim-san">Quy định & Chính sách hủy sân</a></li>
+            <li><a href="#" onclick="openAuthModal('register')">Đăng ký chủ sân</a></li>
+            <li><a href="#cam-nang">Câu hỏi thường gặp (FAQ)</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Tải ứng dụng Mobile</h4>
+          <p style="margin-bottom: 12px;">Trải nghiệm đặt sân thần tốc trên điện thoại Android và iOS.</p>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-outline" style="font-size: 0.8rem;" onclick="alert('Ứng dụng iOS sắp ra mắt!')">📱 App Store</button>
+            <button class="btn btn-outline" style="font-size: 0.8rem;" onclick="alert('Ứng dụng Android sắp ra mắt!')">🤖 Google Play</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="copyright-bar">
+        <p>&copy; 2026 <strong>Sân Pickleball Nhanh</strong>. All rights reserved. Hệ thống xử lý bởi Java Spring Boot.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
